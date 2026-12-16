@@ -1,4 +1,9 @@
 <Solution>
+<<<<<<< HEAD
   <Project Path="WorkSync.Test/WorkSync.Test.csproj" Id="16ea93b4-0cfa-4caf-86a7-4e34d5d32e76" />
   <Project Path="WorkSync/WorkSync.csproj" />
+=======
+  <Project Path="../../../Downloads/WorkSync_Submission/WorkSync.Test/WorkSync.Test.csproj" />
+  <Project Path="../../../Downloads/WorkSync_Submission/WorkSync/WorkSync.csproj" />
+>>>>>>> 49c4ece (final test)
 </Solution>
