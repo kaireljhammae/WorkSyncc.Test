@@ -28,7 +28,7 @@ namespace WorkSync.Test.Tests
             await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         }
 
-        [Test, TestCaseSource(typeof(LeaveRequestTestData), nameof(LeaveRequestTestData.LeaveRequestCases))]
+        [TestCaseSource(typeof(LeaveRequestTestData), nameof(LeaveRequestTestData.LeaveRequestCases))]
         public async Task VerifyLeaveRequest(
             string caseName,
             string leaveType,

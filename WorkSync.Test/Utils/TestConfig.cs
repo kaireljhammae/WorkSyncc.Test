@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace WorkSync.Test.Utils
+﻿namespace WorkSync.Test.Utils
 {
     public static class TestConfig
     {
@@ -12,8 +8,12 @@ namespace WorkSync.Test.Utils
         public const string OvertimePath = "/Employee/ApplyOvertime";
         public const string UndertimePath = "/Employee/ApplyUndertime";
         public const string MyRequestsPath = "/Employee/MyRequests";
+        public const string AdminPath = "/Admin";
 
         public const string EmployeeEmail = "ichi@example.com";
         public const string EmployeePassword = "Ichi123!";
+
+        public const string AdminEmail = "admin@worksync.com";
+        public const string AdminPassword = "Admin123!";
     }
 }

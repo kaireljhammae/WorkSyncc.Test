@@ -28,7 +28,7 @@ namespace WorkSync.Test.Tests
             await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         }
 
-        [Test, TestCaseSource(typeof(UndertimeTestData), nameof(UndertimeTestData.UndertimeCases))]
+        [TestCaseSource(typeof(UndertimeTestData), nameof(UndertimeTestData.UndertimeCases))]
         public async Task VerifyUndertimeRequest(
             string caseName,
             string undertimeType,
@@ -55,7 +55,7 @@ namespace WorkSync.Test.Tests
                     var actualReason = await undertimePage.ReasonTextarea.InputValueAsync();
                     Assert.That(actualReason.Length, Is.LessThan(10), $"[{caseName}] Expected reason to be under 10 characters.");
                 }
-                else if (caseName == "TC07_InvalidLateArrivalTimeOrder")
+                else if (caseName == "TC22_InvalidLateArrivalTimeOrder")
                 {
                     var actualArrival = await undertimePage.StartTimeInput.InputValueAsync();
                     var scheduledTime = await undertimePage.EndTimeInput.InputValueAsync();
@@ -88,13 +88,13 @@ namespace WorkSync.Test.Tests
         }
 
         [Test]
-        public async Task TC09_ClearUndertimeFormResetsFields()
+        public async Task TC24_ClearUndertimeFormResetsFields()
         {
             var undertimePage = new UndertimePage(Page);
             await undertimePage.NavigateAsync();
             await undertimePage.FillUndertimeFormAsync(
                 "Late Arrival",
-                "2026-12-15",
+                DateTime.Today.AddDays(3).ToString("yyyy-MM-dd"),
                 "09:30",
                 "08:00",
                 "Morning medical appointment before work."

@@ -4,84 +4,82 @@ namespace WorkSync.Test.Utils
 {
     public static class OvertimeTestData
     {
-        public static IEnumerable<TestCaseData> OvertimeCases()
+        private static string FutureDate => DateTime.Today.AddDays(3).ToString("yyyy-MM-dd");
+
+        public static IEnumerable<TestCaseData> OvertimeCases
         {
-            yield return new TestCaseData(
-                "TC01_ValidOvertimeRequest",
-                "2026-12-15",
-                "18:00",
-                "20:00",
-                "Need extra time to finish sprint deliverables.",
-                false,
-                null,
-                "Your overtime request has been submitted successfully!"
-            ).SetName("TC01_ValidOvertimeRequest");
+            get
+            {
+                yield return new TestCaseData(
+                    "TC08_ValidOvertimeRequest",
+                    FutureDate,
+                    "18:00",
+                    "20:00",
+                    "Need extra time to finish sprint deliverables.",
+                    false,
+                    null
+                ).SetName("TC08_ValidOvertimeRequest");
 
-            yield return new TestCaseData(
-                "TC02_MissingOvertimeDate",
-                "",
-                "18:00",
-                "20:00",
-                "Need extra time to finish sprint deliverables.",
-                true,
-                "overtimeDate",
-                null
-            ).SetName("TC02_MissingOvertimeDate");
+                yield return new TestCaseData(
+                    "TC09_MissingOvertimeDate",
+                    string.Empty,
+                    "18:00",
+                    "20:00",
+                    "Need extra time to finish sprint deliverables.",
+                    true,
+                    "overtimeDate"
+                ).SetName("TC09_MissingOvertimeDate");
 
-            yield return new TestCaseData(
-                "TC03_MissingStartTime",
-                "2026-12-15",
-                "",
-                "20:00",
-                "Need extra time to finish sprint deliverables.",
-                true,
-                "startTime",
-                null
-            ).SetName("TC03_MissingStartTime");
+                yield return new TestCaseData(
+                    "TC10_MissingStartTime",
+                    FutureDate,
+                    string.Empty,
+                    "20:00",
+                    "Need extra time to finish sprint deliverables.",
+                    true,
+                    "startTime"
+                ).SetName("TC10_MissingStartTime");
 
-            yield return new TestCaseData(
-                "TC04_MissingEndTime",
-                "2026-12-15",
-                "18:00",
-                "",
-                "Need extra time to finish sprint deliverables.",
-                true,
-                "endTime",
-                null
-            ).SetName("TC04_MissingEndTime");
+                yield return new TestCaseData(
+                    "TC11_MissingEndTime",
+                    FutureDate,
+                    "18:00",
+                    string.Empty,
+                    "Need extra time to finish sprint deliverables.",
+                    true,
+                    "endTime"
+                ).SetName("TC11_MissingEndTime");
 
-            yield return new TestCaseData(
-                "TC05_EndTimeBeforeOrEqualStartTime",
-                "2026-12-15",
-                "20:00",
-                "18:00",
-                "Need extra time to finish sprint deliverables.",
-                true,
-                "endTime",
-                null
-            ).SetName("TC05_EndTimeBeforeOrEqualStartTime");
+                yield return new TestCaseData(
+                    "TC12_EndTimeBeforeOrEqualStartTime",
+                    FutureDate,
+                    "20:00",
+                    "18:00",
+                    "Need extra time to finish sprint deliverables.",
+                    true,
+                    "endTime"
+                ).SetName("TC12_EndTimeBeforeOrEqualStartTime");
 
-            yield return new TestCaseData(
-                "TC06_EmptyOvertimeReason",
-                "2026-12-15",
-                "18:00",
-                "20:00",
-                "",
-                true,
-                "overtimeReason",
-                null
-            ).SetName("TC06_EmptyOvertimeReason");
+                yield return new TestCaseData(
+                    "TC13_EmptyOvertimeReason",
+                    FutureDate,
+                    "18:00",
+                    "20:00",
+                    string.Empty,
+                    true,
+                    "reason"
+                ).SetName("TC13_EmptyOvertimeReason");
 
-            yield return new TestCaseData(
-                "TC07_OvertimeReasonTooShort",
-                "2026-12-15",
-                "18:00",
-                "20:00",
-                "Short",
-                true,
-                "overtimeReason",
-                null
-            ).SetName("TC07_OvertimeReasonTooShort");
+                yield return new TestCaseData(
+                    "TC14_OvertimeReasonTooShort",
+                    FutureDate,
+                    "18:00",
+                    "20:00",
+                    "Short",
+                    true,
+                    "reason"
+                ).SetName("TC14_OvertimeReasonTooShort");
+            }
         }
     }
 }

@@ -1,7 +1,5 @@
 ﻿using Microsoft.Playwright;
 using WorkSync.Test.Utils;
-using static Microsoft.Playwright.Assertions;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace WorkSync.Test.Pages
 {
@@ -29,10 +27,15 @@ namespace WorkSync.Test.Pages
         public async Task NavigateAsync()
         {
             await _page.GotoAsync($"{TestConfig.BaseUrl}{TestConfig.OvertimePath}");
-            await Expect(Form).ToBeVisibleAsync();
+            await Assertions.Expect(Form).ToBeVisibleAsync();
+            await Assertions.Expect(OvertimeDateInput).ToBeVisibleAsync();
         }
 
-        public async Task FillOvertimeFormAsync(string overtimeDate, string startTime, string endTime, string reason)
+        public async Task FillOvertimeFormAsync(
+            string overtimeDate,
+            string startTime,
+            string endTime,
+            string reason)
         {
             if (!string.IsNullOrEmpty(overtimeDate))
                 await OvertimeDateInput.FillAsync(overtimeDate);
@@ -54,7 +57,7 @@ namespace WorkSync.Test.Pages
 
         public async Task ConfirmSubmitAsync()
         {
-            await Expect(SubmitModal).ToBeVisibleAsync();
+            await Assertions.Expect(SubmitModal).ToBeVisibleAsync();
             await ConfirmSubmitButton.ClickAsync();
         }
 

@@ -28,7 +28,7 @@ namespace WorkSync.Test.Tests
             await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         }
 
-        [Test, TestCaseSource(typeof(OvertimeTestData), nameof(OvertimeTestData.OvertimeCases))]
+        [TestCaseSource(typeof(OvertimeTestData), nameof(OvertimeTestData.OvertimeCases))]
         public async Task VerifyOvertimeRequest(
             string caseName,
             string overtimeDate,
@@ -36,8 +36,7 @@ namespace WorkSync.Test.Tests
             string endTime,
             string reason,
             bool isValidationExpected,
-            string? invalidField,
-            string? expectedSuccessMessage)
+            string? invalidField)
         {
             var overtimePage = new OvertimePage(Page);
             await overtimePage.NavigateAsync();
@@ -49,16 +48,16 @@ namespace WorkSync.Test.Tests
                 await Expect(overtimePage.SubmitModal).ToBeHiddenAsync();
                 await Expect(Page).ToHaveURLAsync(new Regex(TestConfig.OvertimePath, RegexOptions.IgnoreCase));
 
-                if (invalidField == "overtimeReason" && !string.IsNullOrEmpty(reason))
+                if (invalidField == "reason" && !string.IsNullOrEmpty(reason))
                 {
                     var actualReason = await overtimePage.ReasonTextarea.InputValueAsync();
                     Assert.That(actualReason.Length, Is.LessThan(10), $"[{caseName}] Expected reason to be under 10 characters.");
                 }
-                else if (caseName == "TC05_EndTimeBeforeOrEqualStartTime")
+                else if (caseName == "TC12_EndTimeBeforeOrEqualStartTime")
                 {
-                    var start = await overtimePage.StartTimeInput.InputValueAsync();
-                    var end = await overtimePage.EndTimeInput.InputValueAsync();
-                    Assert.That(TimeSpan.Parse(end), Is.LessThanOrEqualTo(TimeSpan.Parse(start)), $"[{caseName}] Expected end time to be before or equal to start time.");
+                    var actualStart = await overtimePage.StartTimeInput.InputValueAsync();
+                    var actualEnd = await overtimePage.EndTimeInput.InputValueAsync();
+                    Assert.That(TimeSpan.Parse(actualEnd), Is.LessThanOrEqualTo(TimeSpan.Parse(actualStart)), $"[{caseName}] Expected end time to be earlier than or equal to start time.");
                 }
                 else if (!string.IsNullOrEmpty(invalidField))
                 {
@@ -77,7 +76,20 @@ namespace WorkSync.Test.Tests
             else
             {
                 await overtimePage.ConfirmSubmitAsync();
-                await Expect(Page).ToHaveURLAsync(new Regex(TestConfig.MyRequestsPath, RegexOptions.IgnoreCase));
+                await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+
+                var expectedRegex = new Regex(TestConfig.MyRequestsPath, RegexOptions.IgnoreCase);
+                if (!expectedRegex.IsMatch(Page.Url))
+                {
+                    var pageAlerts = await Page.Locator(".alert, .validation-summary-errors, .field-validation-error, .text-danger")
+                        .AllInnerTextsAsync();
+                    var cleanAlerts = string.Join(" | ", pageAlerts.Select(a => a.Trim()).Where(a => !string.IsNullOrWhiteSpace(a)).Distinct());
+
+                    throw new AssertionException(
+                        $"[{caseName}] Expected URL matching '{TestConfig.MyRequestsPath}', but current URL is '{Page.Url}'. Visible messages: [{cleanAlerts}]"
+                    );
+                }
+
                 await Expect(Page.Locator("body")).ToContainTextAsync(
                     "Overtime",
                     new LocatorAssertionsToContainTextOptions { IgnoreCase = true }
@@ -86,12 +98,12 @@ namespace WorkSync.Test.Tests
         }
 
         [Test]
-        public async Task TC08_ClearOvertimeFormResetsFields()
+        public async Task TC15_ClearOvertimeFormResetsFields()
         {
             var overtimePage = new OvertimePage(Page);
             await overtimePage.NavigateAsync();
             await overtimePage.FillOvertimeFormAsync(
-                "2026-12-15",
+                DateTime.Today.AddDays(3).ToString("yyyy-MM-dd"),
                 "18:00",
                 "20:00",
                 "Need extra time to finish sprint deliverables."

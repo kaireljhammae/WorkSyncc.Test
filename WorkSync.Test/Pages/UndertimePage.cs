@@ -1,7 +1,5 @@
 ﻿using Microsoft.Playwright;
 using WorkSync.Test.Utils;
-using static Microsoft.Playwright.Assertions;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace WorkSync.Test.Pages
 {
@@ -30,7 +28,8 @@ namespace WorkSync.Test.Pages
         public async Task NavigateAsync()
         {
             await _page.GotoAsync($"{TestConfig.BaseUrl}{TestConfig.UndertimePath}");
-            await Expect(Form).ToBeVisibleAsync();
+            await Assertions.Expect(Form).ToBeVisibleAsync();
+            await Assertions.Expect(UndertimeTypeSelect).ToBeVisibleAsync();
         }
 
         public async Task FillUndertimeFormAsync(
@@ -41,7 +40,9 @@ namespace WorkSync.Test.Pages
             string reason)
         {
             if (!string.IsNullOrEmpty(undertimeType))
-                await UndertimeTypeSelect.SelectOptionAsync(undertimeType);
+            {
+                await SelectUndertimeTypeAsync(undertimeType);
+            }
 
             if (!string.IsNullOrEmpty(undertimeDate))
                 await UndertimeDateInput.FillAsync(undertimeDate);
@@ -56,6 +57,41 @@ namespace WorkSync.Test.Pages
                 await ReasonTextarea.FillAsync(reason);
         }
 
+        private async Task SelectUndertimeTypeAsync(string undertimeType)
+        {
+            var options = UndertimeTypeSelect.Locator("option");
+            await Assertions.Expect(options).Not.ToHaveCountAsync(0);
+
+            try
+            {
+                await UndertimeTypeSelect.SelectOptionAsync(
+                    new SelectOptionValue { Label = undertimeType },
+                    new LocatorSelectOptionOptions { Timeout = 5000 }
+                );
+                return;
+            }
+            catch
+            {
+                // Fall back to matching by option value
+            }
+
+            try
+            {
+                await UndertimeTypeSelect.SelectOptionAsync(
+                    new SelectOptionValue { Value = undertimeType },
+                    new LocatorSelectOptionOptions { Timeout = 5000 }
+                );
+                return;
+            }
+            catch
+            {
+                var optionTexts = await options.AllInnerTextsAsync();
+                throw new Exception(
+                    $"Could not select undertimeType '{undertimeType}' in #undertimeType. Available options: [{string.Join(", ", optionTexts.Select(t => t.Trim()))}]"
+                );
+            }
+        }
+
         public async Task SubmitFormAsync()
         {
             await SubmitButton.ClickAsync();
@@ -63,7 +99,7 @@ namespace WorkSync.Test.Pages
 
         public async Task ConfirmSubmitAsync()
         {
-            await Expect(SubmitModal).ToBeVisibleAsync();
+            await Assertions.Expect(SubmitModal).ToBeVisibleAsync();
             await ConfirmSubmitButton.ClickAsync();
         }
 
